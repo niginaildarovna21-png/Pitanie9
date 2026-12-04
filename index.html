@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ведомость питания класса на месяц</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html {
+            font-size: 18px;
+        }
+
+        /* ===== ОСНОВА (ФОН И ТЕКСТ) ===== */
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f4f6f8;
+            color: #333d47;
+            font-size: 1rem;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* ===== ЗАГОЛОВОК ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #2c3e50;
+            color: #ffffff;
+            padding: 18px 25px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+            .header h1 {
+                font-size: 1.5rem;
+                margin: 0;
+                flex-grow: 1;
+                text-align: center;
+                font-weight: 600;
+                letter-spacing: 0.5px;
+            }
+
+        /* ===== ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ ===== */
+        .theme-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+            .theme-switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+        .theme-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #7f8c8d;
+            border-radius: 30px;
+            transition: 0.3s;
+            border: 2px solid #bdc3c7;
+        }
+
+            .theme-slider:before {
+                position: absolute;
+                content: "";
+                height: 20px;
+                width: 20px;
+                left: 2px;
+                bottom: 2px;
+                background: #ffffff;
+                border-radius: 50%;
+                transition: 0.3s;
+            }
+
+        .theme-switch input:checked + .theme-slider {
+            background: #95a5a6;
+        }
+
+            .theme-switch input:checked + .theme-slider:before {
+                transform: translateX(22px);
+            }
+
+        /* ===== РАЗДЕЛИТЕЛЬНАЯ ЛИНИЯ ===== */
+        .divider {
+            border-bottom: 2px solid #dce1e6;
+            margin-bottom: 25px;
+        }
+
+        /* ===== ПАНЕЛЬ УПРАВЛЕНИЯ ===== */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: #ffffff;
+            border: 1px solid #dce1e6;
+            border-radius: 4px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .toolbar-left {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .toolbar label {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #5a6b7c;
+        }
+
+        .toolbar input, .toolbar select {
+            padding: 8px 12px;
+            font-size: 1rem;
+            border: 1px solid #cbd2d9;
+            border-radius: 3px;
+            background: #f8f9fa;
+            color: #333d47;
+            font-weight: 600;
+            outline: none;
+        }
+
+            .toolbar input:focus, .toolbar select:focus {
+                border-color: #6c8ebf;
+                background: #fff;
+            }
+
+        .toolbar input {
+            width: 90px;
+        }
+
+        .toolbar button {
+            padding: 9px 18px;
+            border: none;
+            border-radius: 3px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-save {
+            background: #34495e;
+            color: #ffffff;
+        }
+
+            .btn-save:hover {
+                background: #2c3e50;
+            }
+
+        .btn-clear {
+            background: #ffffff;
+            color: #c0392b;
+            border: 1px solid #c0392b;
+        }
+
+            .btn-clear:hover {
+                background: #fdf0ed;
+            }
+
+        .btn-edit-toolbar {
+            background: #6c8ebf;
+            color: #ffffff;
+        }
+
+            .btn-edit-toolbar:hover {
+                background: #5a7ba6;
+            }
+
+        /* ===== БЛОК ЦЕН ===== */
+        .price-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 25px;
+            background: #ffffff;
+            border: 1px solid #dce1e6;
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .price-label {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            padding-top: 5px;
+        }
+
+        .price-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px 30px;
+        }
+
+        .price-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #5a6b7c;
+        }
+
+            .price-item input {
+                width: 90px;
+                padding: 6px;
+                border: 1px solid #cbd2d9;
+                border-radius: 3px;
+                font-size: 1rem;
+                background: #f8f9fa;
+                color: #333d47;
+                font-weight: bold;
+                outline: none;
+            }
+
+                .price-item input:focus {
+                    border-color: #6c8ebf;
+                    background: #fff;
+                }
+
+        /* ===== БЛОК ДОБАВЛЕНИЯ ===== */
+        .add-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid #dce1e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+
+            .add-box input {
+                padding: 9px;
+                border: 1px solid #cbd2d9;
+                border-radius: 3px;
+                font-size: 1rem;
+                background: #f8f9fa;
+                color: #333d47;
+                width: 160px;
+                outline: none;
+            }
+
+                .add-box input:focus {
+                    border-color: #6c8ebf;
+                    background: #fff;
+                }
+
+            .add-box select {
+                padding: 9px;
+                border: 1px solid #cbd2d9;
+                border-radius: 3px;
+                font-size: 1rem;
+                background: #f8f9fa;
+                color: #333d47;
+                font-weight: 600;
+                outline: none;
+            }
+
+            .add-box button {
+                padding: 9px 20px;
+                border: none;
+                border-radius: 3px;
+                font-size: 1rem;
+                cursor: pointer;
+                font-weight: 600;
+                transition: background 0.2s;
+            }
+
+        .btn-add {
+            background: #2c3e50;
+            color: #ffffff;
+        }
+
+            .btn-add:hover {
+                background: #1a252f;
+            }
+
+        /* ===== ЛЕГЕНДА ===== */
+        .legend {
+            background: #ffffff;
+            border: 1px solid #dce1e6;
+            border-radius: 4px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #5a6b7c;
+        }
+
+            .legend .b1, .legend .b2, .legend .b3 {
+                display: inline-block;
+                padding: 3px 10px;
+                border-radius: 3px;
+                font-weight: bold;
+                color: #fff;
+                margin: 0 4px;
+                font-size: 0.9rem;
+            }
+
+            .legend .b1 {
+                background: #6b8e23;
+            }
+
+            .legend .b2 {
+                background: #cd853f;
+            }
+
+            .legend .b3 {
+                background: #7d709d;
+            }
+
+            .legend .hint {
+                font-size: 0.9rem;
+                color: #8b9aab;
+                margin-top: 8px;
+                display: block;
+            }
+
+        /* ===== ТАБЛИЦЫ ===== */
+        .group-header {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 30px 0 15px;
+            color: #2c3e50;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #dce1e6;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            background: #fff;
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        th, td {
+            border-bottom: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            padding: 6px 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #5a6b7c;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.95rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            background: #ffffff;
+            color: #333d47;
+        }
+
+        tr:nth-child(even) td {
+            background: #f8f9fa;
+        }
+
+        /* Закрепление колонки ФИО слева */
+        th.name-col, td.name-col {
+            text-align: left;
+            min-width: 200px;
+            font-weight: 600;
+            position: sticky;
+            left: 0;
+            z-index: 5;
+            background: #ffffff;
+            border-right: 2px solid #cbd2d9;
+        }
+
+        tr:nth-child(even) td.name-col {
+            background: #f8f9fa;
+        }
+
+        th.name-col {
+            z-index: 11;
+            background: #5a6b7c;
+        }
+
+        /* ЗАКРЕПЛЕНИЕ КОЛОНКИ ИТОГО СПРАВА */
+        .total-col {
+            background: #eef2f5 !important;
+            color: #2c3e50 !important;
+            font-weight: 700;
+            position: sticky;
+            right: 0;
+            z-index: 5;
+            border-left: 2px solid #cbd2d9;
+            min-width: 100px;
+            white-space: nowrap;
+        }
+
+        th.total-col {
+            z-index: 11;
+            background: #5a6b7c !important;
+            color: #fff !important;
+        }
+
+        .day-sun {
+            background: #e2e8f0 !important;
+            color: #a0aec0;
+        }
+
+        .cell {
+            display: flex;
+            gap: 3px;
+            justify-content: center;
+        }
+
+            .cell button {
+                padding: 5px 8px;
+                font-size: 0.95rem;
+                font-weight: 700;
+                border: 1px solid #cbd2d9;
+                border-radius: 2px;
+                background: #ffffff;
+                color: #8b9aab;
+                cursor: pointer;
+                transition: all 0.2s;
+                min-width: 30px;
+            }
+
+                .cell button:hover {
+                    background: #f1f4f6;
+                }
+
+                .cell button.on.obed {
+                    background: #6b8e23;
+                    color: #fff;
+                    border-color: #6b8e23;
+                }
+
+                .cell button.on.bulka {
+                    background: #cd853f;
+                    color: #fff;
+                    border-color: #cd853f;
+                }
+
+                .cell button.on.kasha {
+                    background: #7d709d;
+                    color: #fff;
+                    border-color: #7d709d;
+                }
+
+        /* ===== КНОПКА УДАЛЕНИЯ ===== */
+        .btn-delete-row {
+            background: #c0392b !important;
+            color: #ffffff !important;
+            border: none !important;
+            border-radius: 2px !important;
+            width: 24px !important;
+            height: 24px !important;
+            font-size: 0.85rem !important;
+            cursor: pointer !important;
+            font-weight: bold !important;
+            margin-left: 8px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            line-height: 1 !important;
+            transition: background 0.2s !important;
+        }
+
+            .btn-delete-row:hover {
+                background: #e74c3c !important;
+            }
+
+        .name-col-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* ===== ЗАГЛУШКИ ===== */
+        .empty-placeholder {
+            text-align: center;
+            padding: 40px 20px;
+            color: #8b9aab;
+            font-size: 1.1rem;
+            border: 2px dashed #dce1e6;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+        }
+
+        /* ===== ИТОГИ ===== */
+        .summary-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        .summary-card {
+            flex: 1;
+            min-width: 160px;
+            border-radius: 4px;
+            padding: 18px 15px;
+            text-align: center;
+            background: #ffffff;
+            border: 1px solid #dce1e6;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+            .summary-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            }
+
+            .summary-card .value {
+                font-size: 1.4rem;
+                font-weight: 700;
+                color: #2c3e50;
+            }
+
+            .summary-card .label {
+                font-size: 0.85rem;
+                margin-top: 6px;
+                font-weight: 600;
+                color: #8b9aab;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+        /* ===== КАСТОМНОЕ МОДАЛЬНОЕ ОКНО ===== */
+        .custom-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(44, 62, 80, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(2px);
+        }
+
+        .custom-modal {
+            background: #ffffff;
+            border-radius: 4px;
+            padding: 30px;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            border-top: 4px solid #2c3e50;
+        }
+
+            .custom-modal p {
+                font-size: 1.15rem;
+                margin: 0 0 25px;
+                color: #333d47;
+                font-weight: 600;
+            }
+
+            .custom-modal .modal-buttons {
+                display: flex;
+                gap: 12px;
+                justify-content: center;
+                margin-bottom: 20px;
+            }
+
+            .custom-modal button {
+                padding: 10px 24px;
+                border: none;
+                border-radius: 3px;
+                font-size: 1rem;
+                cursor: pointer;
+                font-weight: 600;
+                transition: background 0.2s;
+            }
+
+        .modal-btn-yes {
+            background: #c0392b;
+            color: #ffffff;
+        }
+
+            .modal-btn-yes:hover {
+                background: #e74c3c;
+            }
+
+        .modal-btn-no {
+            background: #e2e8f0;
+            color: #5a6b7c;
+        }
+
+            .modal-btn-no:hover {
+                background: #cbd2d9;
+            }
+
+        .custom-modal label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: #8b9aab;
+            cursor: pointer;
+        }
+
+        .custom-modal input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: #5a6b7c;
+        }
+
+        /* ===== ТЁМНАЯ ТЕМА (БОЛЕЕ КОНТРАСТНАЯ) ===== */
+        body.dark-theme {
+            background: #0f172a;
+            color: #cbd5e1;
+        }
+
+            body.dark-theme .header {
+                background: #1e293b;
+                color: #f8fafc;
+                border-bottom: 1px solid #334155;
+            }
+
+            body.dark-theme .divider {
+                border-bottom-color: #334155;
+            }
+
+            body.dark-theme .toolbar {
+                background: #1e293b;
+                border-color: #334155;
+            }
+
+                body.dark-theme .toolbar input, body.dark-theme .toolbar select {
+                    background: #0f172a;
+                    border-color: #475569;
+                    color: #f8fafc;
+                }
+
+                body.dark-theme .toolbar label {
+                    color: #94a3b8;
+                }
+
+            body.dark-theme .btn-save {
+                background: #3b82f6;
+                color: #fff;
+            }
+
+            body.dark-theme .btn-clear {
+                background: transparent;
+                color: #f87171;
+                border-color: #f87171;
+            }
+
+                body.dark-theme .btn-clear:hover {
+                    background: rgba(248,113,113,0.1);
+                }
+
+            body.dark-theme .btn-edit-toolbar {
+                background: #475569;
+            }
+
+            body.dark-theme .price-box {
+                background: #1e293b;
+                border-color: #334155;
+            }
+
+            body.dark-theme .price-label {
+                color: #f8fafc;
+            }
+
+            body.dark-theme .price-item {
+                color: #94a3b8;
+            }
+
+                body.dark-theme .price-item input {
+                    background: #0f172a;
+                    border-color: #475569;
+                    color: #f8fafc;
+                }
+
+            body.dark-theme .add-box {
+                background: #1e293b;
+                border-color: #334155;
+            }
+
+                body.dark-theme .add-box input, body.dark-theme .add-box select {
+                    background: #0f172a;
+                    border-color: #475569;
+                    color: #f8fafc;
+                }
+
+            body.dark-theme .btn-add {
+                background: #3b82f6;
+            }
+
+            body.dark-theme .legend {
+                background: #1e293b;
+                border-color: #334155;
+                color: #94a3b8;
+            }
+
+                body.dark-theme .legend .hint {
+                    color: #64748b;
+                }
+
+            body.dark-theme .group-header {
+                color: #f8fafc;
+            }
+
+            body.dark-theme .table-container {
+                border-color: #334155;
+                background: #0f172a;
+            }
+
+            body.dark-theme th, body.dark-theme td {
+                border-color: #334155;
+            }
+
+            body.dark-theme th {
+                background: #334155;
+                color: #f8fafc;
+            }
+
+            body.dark-theme td {
+                background: #0f172a;
+                color: #cbd5e1;
+            }
+
+            body.dark-theme tr:nth-child(even) td {
+                background: #162032;
+            }
+
+            body.dark-theme th.name-col, body.dark-theme td.name-col {
+                background: #0f172a;
+                border-right-color: #475569;
+            }
+
+            body.dark-theme tr:nth-child(even) td.name-col {
+                background: #162032;
+            }
+
+            body.dark-theme th.name-col {
+                background: #334155;
+            }
+
+            body.dark-theme .total-col {
+                background: #1e293b !important;
+                color: #f8fafc !important;
+                border-left-color: #475569;
+            }
+
+            body.dark-theme th.total-col {
+                background: #334155 !important;
+                color: #f8fafc !important;
+            }
+
+            body.dark-theme .day-sun {
+                background: #162032 !important;
+                color: #475569;
+            }
+
+            body.dark-theme .cell button {
+                background: #0f172a;
+                color: #94a3b8;
+                border-color: #475569;
+            }
+
+                body.dark-theme .cell button:hover {
+                    background: #1e293b;
+                }
+
+            body.dark-theme .empty-placeholder {
+                color: #64748b;
+                border-color: #334155;
+                background: #1e293b;
+            }
+
+            body.dark-theme .summary-card {
+                background: #1e293b;
+                border-color: #334155;
+            }
+
+                body.dark-theme .summary-card .value {
+                    color: #f8fafc;
+                }
+
+                body.dark-theme .summary-card .label {
+                    color: #94a3b8;
+                }
+
+            body.dark-theme .custom-modal {
+                background: #1e293b;
+                border-top-color: #3b82f6;
+            }
+
+                body.dark-theme .custom-modal p {
+                    color: #f8fafc;
+                }
+
+            body.dark-theme .modal-btn-no {
+                background: #334155;
+                color: #cbd5e1;
+            }
+
+                body.dark-theme .modal-btn-no:hover {
+                    background: #475569;
+                }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Заголовок с переключателем темы справа -->
+        <div class="header">
+            <h1>Ведомость питания класса на месяц</h1>
+            <label class="theme-switch" title="Переключить тему">
+                <input type="checkbox" id="themeCheckbox" onchange="toggleTheme()" />
+                <span class="theme-slider"></span>
+            </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Панель управления -->
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <label>Год: <input id="year" type="number" min="2020" max="2100" value="2025" /></label>
+                <label>Месяц: <select id="month"></select></label>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-edit-toolbar" onclick="toggleEditMode()" id="btnEditMode">Редактировать</button>
+                <button class="btn-save" onclick="saveList()">Сохранить список</button>
+                <button class="btn-clear" onclick="clearMonth()">Очистить месяц</button>
+            </div>
+        </div>
+
+        <!-- Блок Цены -->
+        <div class="price-box">
+            <div class="price-label">Цены:</div>
+            <div class="price-grid">
+                <div class="price-item">Обед льготника: <input id="priceObedLgot" type="number" min="0" step="0.01" /></div>
+                <div class="price-item">Булочка: <input id="priceBulka" type="number" min="0" step="0.01" /></div>
+                <div class="price-item">Обед основного: <input id="priceObedMain" type="number" min="0" step="0.01" /></div>
+                <div class="price-item">Каша: <input id="priceKasha" type="number" min="0" step="0.01" /></div>
+            </div>
+        </div>
+
+        <!-- Блок добавления -->
+        <div class="add-box">
+            <input id="fio" placeholder="ФИО ученика" />
+            <select id="category">
+                <option value="lgot">Льготник</option>
+                <option value="main">Основной</option>
+            </select>
+            <button class="btn-add" onclick="addStudent()">+ Добавить</button>
+        </div>
+
+        <!-- Легенда -->
+        <div class="legend">
+            Нажимайте, чтобы отметить питание:
+            <span class="b1">О</span> - обед,
+            <span class="b2">Б</span> - булочка,
+            <span class="b3">К</span> - каша.
+            <span class="hint">Двойной клик по ФИО — редактировать. Воскресенье — выходной (не считается).</span>
+        </div>
+
+        <!-- Контейнер для таблиц -->
+        <div id="tables-container"></div>
+
+        <!-- Итоги -->
+        <div class="group-header">Итоги по классу</div>
+        <div class="summary-grid">
+            <div class="summary-card sum-all">
+                <div class="value" id="sumAll">0 ₽</div>
+                <div class="label">Общая сумма всего</div>
+            </div>
+            <div class="summary-card sum-lgot">
+                <div class="value" id="sumLgotObed">0 ₽</div>
+                <div class="label">Льготники (только обеды)</div>
+            </div>
+            <div class="summary-card sum-main">
+                <div class="value" id="sumMainObed">0 ₽</div>
+                <div class="label">Основные (только обеды)</div>
+            </div>
+            <div class="summary-card sum-bulka">
+                <div class="value" id="sumBulkaAll">0 ₽</div>
+                <div class="label">Общая сумма булочек</div>
+            </div>
+            <div class="summary-card sum-kasha">
+                <div class="value" id="sumKashaAll">0 ₽</div>
+                <div class="label">Общая сумма каши</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+// ===== Цены по умолчанию =====
+const DEFAULT_PRICE = { obed_lgot: 33.65, obed_main: 67.03, bulka: 25, kasha: 45 };
+const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const DOW = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const STORAGE_KEY = 'nutrition_state_v3';
+
+// ===== НАЧАЛЬНЫЙ СПИСОК УЧЕНИКОВ (ИЗ ФОТО) =====
+const INITIAL_STUDENTS = [
+    // Льготники
+    { fio: 'Ахмадуллин С.', category: 'lgot' },
+    { fio: 'Ганиева Г.', category: 'lgot' },
+    { fio: 'Гафиуллина А.', category: 'lgot' },
+    { fio: 'Зарипова А.', category: 'lgot' },
+    { fio: 'Нурмухамедова З.', category: 'lgot' },
+    { fio: 'Ризванова И.', category: 'lgot' },
+    { fio: 'Хазиева Г.', category: 'lgot' },
+    { fio: 'Хакимова З.', category: 'lgot' },
+    // Основные
+    { fio: 'Валеев Н.', category: 'main' },
+    { fio: 'Давлетшина Г.', category: 'main' },
+    { fio: 'Набиев С.', category: 'main' },
+    { fio: 'Сардитдинов А.', category: 'main' },
+    { fio: 'Саляхиева Г.', category: 'main' },
+    { fio: 'Фазылжанова А.', category: 'main' }
+];
+
+let state = load();
+let editMode = false;
+let skipDeleteConfirm = localStorage.getItem('skipDeleteConfirm') === 'true';
+
+function load() {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    // Если данные уже есть в браузере — загружаем их
+    if (saved && Array.isArray(saved.students)) {
+        if (!saved.price) saved.price = { ...DEFAULT_PRICE };
+        return saved;
+    }
+
+    // Если данных нет (первый запуск) — создаём список на основе INITIAL_STUDENTS
+    const initialStudents = INITIAL_STUDENTS.map((s, index) => ({
+        id: 's_initial_' + index,
+        fio: s.fio,
+        category: s.category
+    }));
+
+    // Устанавливаем Ноябрь 2026 по умолчанию (как на фото)
+    const initialState = {
+        month: 10, // Ноябрь (индекс 10)
+        year: 2026,
+        students: initialStudents,
+        marks: {},
+        price: { ...DEFAULT_PRICE }
+    };
+
+    // СОХРАНЯЕМ НАЧАЛЬНОЕ СОСТОЯНИЕ В БРАУЗЕР
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(initialState));
+
+    return initialState;
+}
+
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+// ===== Утилиты =====
+const daysInMonth = (m, y) => new Date(y, m + 1, 0).getDate();
+const dayOfWeek   = (m, y, d) => new Date(y, m, d).getDay();
+const dateKey     = (m, y, d) => `${y}-${String(m + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const fmt = n => n.toLocaleString('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ₽';
+const escapeHtml = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ===== Расчёт =====
+function calcStudent(s) {
+    const m = state.month, y = state.year;
+    const days = daysInMonth(m, y);
+    const marks = state.marks[s.id] || {};
+    let cntO = 0, cntB = 0, cntK = 0;
+    for (let d = 1; d <= days; d++) {
+        if (dayOfWeek(m, y, d) === 0) continue;
+        const cell = marks[dateKey(m, y, d)] || {};
+        if (cell.obed)  cntO++;
+        if (cell.bulka) cntB++;
+        if (cell.kasha) cntK++;
+    }
+    const obedPrice = s.category === 'lgot' ? state.price.obed_lgot : state.price.obed_main;
+    return { cntO, cntB, cntK, sumO: cntO * obedPrice, sumB: cntB * state.price.bulka, sumK: cntK * state.price.kasha, total: (cntO * obedPrice) + (cntB * state.price.bulka) + (cntK * state.price.kasha) };
+}
+
+// ===== Отрисовка группы =====
+function renderGroup(wrapId, students, groupName) {
+    const wrap = document.getElementById(wrapId);
+    if (!wrap) return;
+    if (students.length === 0) {
+        wrap.innerHTML = `<div class="empty-placeholder">Пока никого нет.<br>Добавьте ученика.</div>`;
+        return;
+    }
+    const m = state.month, y = state.year;
+    const days = daysInMonth(m, y);
+
+    let html = '<table><thead><tr>';
+    html += '<th class="name-col">ФИО</th>';
+    for (let d = 1; d <= days; d++) {
+        const dow = dayOfWeek(m, y, d);
+        const sun = dow === 0 ? 'day-sun' : '';
+        html += `<th class="${sun}"><div>${d}</div><div style="font-size:0.75rem; opacity:0.9;">${DOW[dow]}</div></th>`;
+    }
+    html += '<th class="total-col">Итого</th></tr></thead><tbody>';
+
+    students.forEach(s => {
+        const marks = state.marks[s.id] || {};
+        html += '<tr>';
+        const delBtn = editMode ? `<button class="btn-delete-row" onclick="askDeleteStudent('${s.id}')" title="Удалить">✕</button>` : '';
+        html += `<td class="name-col"><div class="name-col-inner"><span ondblclick="editFio('${s.id}')" title="Двойной клик — редактировать">${escapeHtml(s.fio)}</span>${delBtn}</div></td>`;
+        for (let d = 1; d <= days; d++) {
+            const dow = dayOfWeek(m, y, d);
+            const k = dateKey(m, y, d);
+            const cell = marks[k] || {};
+            if (dow === 0) { html += '<td class="day-sun">—</td>'; continue; }
+            html += `<td><div class="cell">
+                <button class="obed ${cell.obed?'on':''}"  onclick="toggle('${s.id}','${k}','obed')">О</button>
+                <button class="bulka ${cell.bulka?'on':''}" onclick="toggle('${s.id}','${k}','bulka')">Б</button>
+                <button class="kasha ${cell.kasha?'on':''}" onclick="toggle('${s.id}','${k}','kasha')">К</button>
+            </div></td>`;
+        }
+        const c = calcStudent(s);
+        html += `<td class="total-col">${fmt(c.total)}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+}
+
+// ===== Полная отрисовка =====
+function render() {
+    const scrollWraps = [];
+    ['wrapLgot', 'wrapMain'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) scrollWraps.push({ id, scrollLeft: el.scrollLeft });
+    });
+
+    document.getElementById('priceObedLgot').value = state.price.obed_lgot;
+    document.getElementById('priceObedMain').value = state.price.obed_main;
+    document.getElementById('priceBulka').value    = state.price.bulka;
+    document.getElementById('priceKasha').value    = state.price.kasha;
+
+    const monthSel = document.getElementById('month');
+    if (monthSel.options.length === 0) {
+        MONTHS.forEach((mName, i) => {
+            const o = document.createElement('option');
+            o.value = i; o.textContent = mName;
+            monthSel.appendChild(o);
+        });
+    }
+    monthSel.value = state.month;
+    document.getElementById('year').value = state.year;
+
+    const btnEdit = document.getElementById('btnEditMode');
+    btnEdit.textContent = editMode ? 'Готово' : 'Редактировать';
+    btnEdit.style.background = editMode ? '#4a7c59' : '#6c8ebf';
+
+    const lgot = state.students.filter(s => s.category === 'lgot');
+    const main = state.students.filter(s => s.category === 'main');
+
+    const container = document.getElementById('tables-container');
+
+    if (state.students.length === 0) {
+        container.innerHTML = `
+            <div class="empty-placeholder">Льготники: Пока никого нет.<br>Добавьте ученика.</div>
+            <div class="empty-placeholder">Основные: Пока никого нет.<br>Добавьте ученика.</div>
+        `;
+    } else {
+        container.innerHTML = `
+            <div class="group-header">Льготники</div>
+            <div class="table-container" id="wrapLgot"></div>
+            <div class="group-header">Основные</div>
+            <div class="table-container" id="wrapMain"></div>
+        `;
+        renderGroup('wrapLgot', lgot, 'Льготник');
+        renderGroup('wrapMain', main, 'Основной');
+    }
+
+    updateSummary(lgot, main);
+
+    scrollWraps.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (el) el.scrollLeft = item.scrollLeft;
+    });
+}
+
+function updateSummary(lgot, main) {
+    const obedOf = arr => arr.reduce((acc, s) => acc + calcStudent(s).sumO, 0);
+    const sumLgotObed = obedOf(lgot);
+    const sumMainObed = obedOf(main);
+    let sumBulkaAll = 0, sumKashaAll = 0;
+    state.students.forEach(s => {
+        const c = calcStudent(s);
+        sumBulkaAll += c.sumB;
+        sumKashaAll += c.sumK;
+    });
+    const sumAll = sumLgotObed + sumMainObed + sumBulkaAll + sumKashaAll;
+    document.getElementById('sumAll').textContent       = fmt(sumAll);
+    document.getElementById('sumLgotObed').textContent  = fmt(sumLgotObed);
+    document.getElementById('sumMainObed').textContent  = fmt(sumMainObed);
+    document.getElementById('sumBulkaAll').textContent  = fmt(sumBulkaAll);
+    document.getElementById('sumKashaAll').textContent  = fmt(sumKashaAll);
+}
+
+// ===== Действия =====
+function addStudent() {
+    const fio = document.getElementById('fio').value.trim();
+    const category = document.getElementById('category').value;
+    if (!fio) { alert('Введите ФИО'); return; }
+    state.students.push({ id: 's' + Date.now(), fio, category });
+    document.getElementById('fio').value = '';
+    save(); render();
+}
+
+function toggle(studentId, k, field) {
+    if (!state.marks[studentId]) state.marks[studentId] = {};
+    if (!state.marks[studentId][k]) state.marks[studentId][k] = {};
+    const cell = state.marks[studentId][k];
+    cell[field] = !cell[field];
+    save(); render();
+}
+
+function editFio(studentId) {
+    const s = state.students.find(x => x.id === studentId);
+    if (!s) return;
+    const newFio = prompt('Изменить ФИО:', s.fio);
+    if (newFio === null) return;
+    const trimmed = newFio.trim();
+    if (!trimmed) return;
+    s.fio = trimmed;
+    save(); render();
+}
+
+// ===== КАСТОМНОЕ УДАЛЕНИЕ =====
+function askDeleteStudent(id) {
+    const s = state.students.find(x => x.id === id);
+    if (!s) return;
+
+    if (skipDeleteConfirm) {
+        executeDeleteStudent(id);
+        return;
+    }
+
+    const overlay = document.createElement('div');
+    overlay.className = 'custom-modal-overlay';
+    overlay.id = 'deleteModal';
+
+    const modal = document.createElement('div');
+    modal.className = 'custom-modal';
+    modal.innerHTML = `
+        <p>Удалить ученика <strong>${escapeHtml(s.fio)}</strong>?</p>
+        <div class="modal-buttons">
+            <button class="modal-btn-yes" onclick="confirmDeleteStudent('${id}')">Да, удалить</button>
+            <button class="modal-btn-no" onclick="closeDeleteModal()">Отмена</button>
+        </div>
+        <label>
+            <input type="checkbox" id="skipConfirmCheck" /> Больше не спрашивать
+        </label>
+    `;
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+}
+
+function confirmDeleteStudent(id) {
+    const check = document.getElementById('skipConfirmCheck');
+    if (check && check.checked) {
+        skipDeleteConfirm = true;
+        localStorage.setItem('skipDeleteConfirm', 'true');
+    }
+    executeDeleteStudent(id);
+}
+
+function executeDeleteStudent(id) {
+    state.students = state.students.filter(x => x.id !== id);
+    delete state.marks[id];
+    save(); render();
+    closeDeleteModal();
+}
+
+function closeDeleteModal() {
+    const modal = document.getElementById('deleteModal');
+    if (modal) modal.remove();
+}
+
+function toggleEditMode() {
+    editMode = !editMode;
+    render();
+}
+
+function clearMonth() {
+    if (!confirm('Очистить все отметки за этот месяц? (Список учеников сохранится)')) return;
+    state.marks = {};
+    save(); render();
+}
+
+// ===== КРАСИВЫЙ ЭКСПОРТ В EXCEL (XML Spreadsheet 2003) =====
+function saveList() {
+    const lgot = state.students.filter(s => s.category === 'lgot');
+    const main = state.students.filter(s => s.category === 'main');
+
+    let sumLgot = 0;
+    let sumMain = 0;
+
+    let rowsXml = '';
+
+    // Заголовок
+    rowsXml += '<Row><Cell ss:StyleID="sHeader"><Data ss:Type="String">ФИО</Data></Cell><Cell ss:StyleID="sHeader"><Data ss:Type="String">Категория</Data></Cell><Cell ss:StyleID="sHeader"><Data ss:Type="String">Итого (₽)</Data></Cell></Row>';
+
+    // Льготники
+    lgot.forEach(s => {
+        const c = calcStudent(s);
+        sumLgot += c.total;
+        rowsXml += `<Row><Cell><Data ss:Type="String">${escapeHtml(s.fio)}</Data></Cell><Cell><Data ss:Type="String">Льготник</Data></Cell><Cell><Data ss:Type="Number">${c.total.toFixed(2)}</Data></Cell></Row>`;
+    });
+    // Сумма льготников
+    rowsXml += `<Row><Cell ss:StyleID="sBold"><Data ss:Type="String">Итого по льготникам</Data></Cell><Cell ss:StyleID="sBold"></Cell><Cell ss:StyleID="sBold"><Data ss:Type="Number">${sumLgot.toFixed(2)}</Data></Cell></Row>`;
+
+    // Пустая строка
+    rowsXml += '<Row></Row>';
+
+    // Основные
+    main.forEach(s => {
+        const c = calcStudent(s);
+        sumMain += c.total;
+        rowsXml += `<Row><Cell><Data ss:Type="String">${escapeHtml(s.fio)}</Data></Cell><Cell><Data ss:Type="String">Основной</Data></Cell><Cell><Data ss:Type="Number">${c.total.toFixed(2)}</Data></Cell></Row>`;
+    });
+    // Сумма основных
+    rowsXml += `<Row><Cell ss:StyleID="sBold"><Data ss:Type="String">Итого по основным</Data></Cell><Cell ss:StyleID="sBold"></Cell><Cell ss:StyleID="sBold"><Data ss:Type="Number">${sumMain.toFixed(2)}</Data></Cell></Row>`;
+
+    // Пустая строка
+    rowsXml += '<Row></Row>';
+
+    // Общая сумма
+    const sumAll = sumLgot + sumMain;
+    rowsXml += `<Row><Cell ss:StyleID="sTotal"><Data ss:Type="String">ВСЕГО ПО КЛАССУ</Data></Cell><Cell ss:StyleID="sTotal"></Cell><Cell ss:StyleID="sTotal"><Data ss:Type="Number">${sumAll.toFixed(2)}</Data></Cell></Row>`;
+
+    // Формируем XML-документ
+    const xml = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:html="http://www.w3.org/TR/REC-html40">
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal">
+   <Alignment ss:Vertical="Bottom"/>
+   <Borders/>
+   <Font/>
+   <Interior/>
+   <NumberFormat/>
+   <Protection/>
+  </Style>
+  <Style ss:ID="sHeader">
+   <Font ss:Bold="1" ss:Color="#FFFFFF"/>
+   <Interior ss:Color="#5A6B7C" ss:Pattern="Solid"/>
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="sBold">
+   <Font ss:Bold="1"/>
+   <Interior ss:Color="#EEF2F5" ss:Pattern="Solid"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="sTotal">
+   <Font ss:Bold="1" ss:Size="12"/>
+   <Interior ss:Color="#DCE1E6" ss:Pattern="Solid"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2"/>
+   </Borders>
+  </Style>
+ </Styles>
+ <Worksheet ss:Name="Список">
+  <Table>
+   <Column ss:Width="200"/>
+   <Column ss:Width="100"/>
+   <Column ss:Width="100"/>
+   ${rowsXml}
+  </Table>
+ </Worksheet>
+</Workbook>`;
+
+    // Скачиваем файл
+    const blob = new Blob([xml], { type: 'application/vnd.ms-excel' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Список_учеников_${MONTHS[state.month]}_${state.year}.xls`;
+    a.click();
+}
+
+// ===== Переключение темы =====
+function toggleTheme() {
+    document.body.classList.toggle('dark-theme');
+    const isDark = document.body.classList.contains('dark-theme');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+}
+
+if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark-theme');
+    document.getElementById('themeCheckbox').checked = true;
+}
+
+// ===== Слушатели =====
+document.getElementById('month').addEventListener('change', e => { state.month = +e.target.value; save(); render(); });
+document.getElementById('year').addEventListener('change', e => { const v = +e.target.value; if (v >= 2020 && v <= 2100) { state.year = v; save(); render(); } });
+
+['priceObedLgot','priceObedMain','priceBulka','priceKasha'].forEach(id => {
+    document.getElementById(id).addEventListener('change', e => {
+        const v = parseFloat(e.target.value.replace(',', '.'));
+        if (isNaN(v) || v < 0) return;
+        if (id === 'priceObedLgot') state.price.obed_lgot = v;
+        if (id === 'priceObedMain') state.price.obed_main = v;
+        if (id === 'priceBulka')    state.price.bulka     = v;
+        if (id === 'priceKasha')    state.price.kasha     = v;
+        save(); render();
+    });
+});
+
+render();
+    </script>
+</body>
+</html>
